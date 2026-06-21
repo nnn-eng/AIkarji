@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI-кассир — 4 сынып Қаржылық есептеу</title>
+    <style>
+        /* ===== RESET & BASE ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Comic Sans MS', 'Chalkboard SE', cursive, sans-serif;
+            background: linear-gradient(145deg, #f7f0e6 0%, #e8dccc 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* ===== MAIN CONTAINER ===== */
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            background: rgba(255, 248, 235, 0.85);
+            backdrop-filter: blur(8px);
+            border-radius: 60px 60px 40px 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15), 0 0 0 2px #fff3e0 inset;
+            padding: 30px 35px 40px;
+            transition: all 0.3s ease;
+            border: 2px solid #dcc9b0;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            gap: 15px;
+            background: linear-gradient(135deg, #ffdbb5, #fccf9c);
+            padding: 16px 28px;
+            border-radius: 100px;
+            box-shadow: 0 6px 0 #b68b6b, 0 8px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #4b2e1a;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .header h1 span {
+            background: #4b2e1a;
+            color: #ffdbb5;
+            padding: 0 16px;
+            border-radius: 40px;
+            font-size: 1.2rem;
+            line-height: 2rem;
+        }
+
+        .header-stats {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .score-box {
+            background: #4b2e1a;
+            color: #fbe9d2;
+            padding: 8px 24px;
+            border-radius: 40px;
+            font-size: 1.4rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 0 #2d1a0c;
+        }
+        .score-box span {
+            font-size: 1.8rem;
+            color: #ffd966;
+        }
+
+        .stars-box {
+            display: flex;
+            gap: 5px;
+            font-size: 2rem;
+            letter-spacing: 2px;
+        }
+        .stars-box .star {
+            color: #d4c5b0;
+            transition: 0.3s;
+        }
+        .stars-box .star.active {
+            color: #f7c948;
+            text-shadow: 0 0 12px #f7c948;
+        }
+
+        .reset-btn {
+            background: #e8543b;
+            border: none;
+            color: #fff;
+            font-size: 1.3rem;
+            padding: 8px 22px;
+            border-radius: 40px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #9e3524;
+            transition: all 0.1s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .reset-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 0px 0 #9e3524;
+        }
+        .reset-btn:hover {
+            background: #f05a42;
+        }
+
+        /* ===== LEVEL / ROUND INDICATOR ===== */
+        .level-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #ece3d7;
+            padding: 10px 24px;
+            border-radius: 40px;
+            margin-bottom: 20px;
+            border: 2px solid #d4c0aa;
+        }
+        .level-bar .level-label {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #4b2e1a;
+        }
+        .level-bar .level-label span {
+            background: #4b2e1a;
+            color: #fbe9d2;
+            padding: 2px 18px;
+            border-radius: 30px;
+            margin-left: 8px;
+        }
+        .level-progress {
+            display: flex;
+            gap: 6px;
+        }
+        .level-dot {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #d4c5b0;
+            border: 2px solid #b8a48c;
+            transition: 0.4s;
+        }
+        .level-dot.done {
+            background: #6cc24a;
+            border-color: #4d8f32;
+        }
+        .level-dot.active {
+            background: #f7c948;
+            border-color: #dba22e;
+            transform: scale(1.25);
+            box-shadow: 0 0 16px #f7c948;
+        }
+
+        /* ===== MAIN LAYOUT ===== */
+        .shop-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 28px;
+        }
+
+        @media (max-width: 800px) {
+            .shop-grid {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+            .container {
+                padding: 16px;
+            }
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            .header {
+                padding: 12px 18px;
+            }
+        }
+
+        /* ===== STORE SECTION ===== */
+        .store-section {
+            background: rgba(255, 245, 232, 0.7);
+            border-radius: 40px;
+            padding: 22px 20px 28px;
+            box-shadow: 0 4px 0 #d4c0aa, inset 0 0 0 2px #fffbf5;
+        }
+
+        .store-section h2 {
+            font-size: 1.5rem;
+            color: #4b2e1a;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-left: 6px;
+        }
+
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 14px;
+        }
+
+        .item-card {
+            background: #fffcf5;
+            border-radius: 28px;
+            padding: 16px 10px 14px;
+            text-align: center;
+            box-shadow: 0 4px 0 #cbb59e, 0 6px 16px rgba(0, 0, 0, 0.04);
+            cursor: pointer;
+            transition: all 0.15s ease;
+            border: 2px solid #eee3d6;
+            user-select: none;
+        }
+        .item-card:active {
+            transform: translateY(4px);
+            box-shadow: 0 0px 0 #cbb59e;
+        }
+        .item-card:hover {
+            border-color: #dba22e;
+            transform: scale(1.02);
+            background: #fffdf9;
+        }
+        .item-card .emoji {
+            font-size: 3rem;
+            line-height: 1.2;
+        }
+        .item-card .name {
+            font-weight: 700;
+            color: #3d2a18;
+            font-size: 0.95rem;
+            margin: 4px 0 2px;
+        }
+        .item-card .price {
+            background: #f0e3d6;
+            display: inline-block;
+            padding: 2px 16px;
+            border-radius: 30px;
+            font-weight: 700;
+            color: #4b2e1a;
+            font-size: 1.1rem;
+        }
+        .item-card .price::before {
+            content: "₸ ";
+        }
+
+        /* ===== CART SECTION ===== */
+        .cart-section {
+            background: rgba(255, 245, 232, 0.7);
+            border-radius: 40px;
+            padding: 22px 20px 28px;
+            box-shadow: 0 4px 0 #d4c0aa, inset 0 0 0 2px #fffbf5;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .cart-header h2 {
+            font-size: 1.5rem;
+            color: #4b2e1a;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .cart-header .cart-count {
+            background: #4b2e1a;
+            color: #fbe9d2;
+            border-radius: 30px;
+            padding: 0 16px;
+            font-size: 1rem;
+            line-height: 2rem;
+        }
+
+        .cart-items {
+            flex: 1;
+            min-height: 120px;
+            max-height: 280px;
+            overflow-y: auto;
+            background: rgba(255, 248, 240, 0.5);
+            border-radius: 30px;
+            padding: 12px 16px;
+            margin-bottom: 16px;
+            border: 2px dashed #dcc9b0;
+        }
+        .cart-items::-webkit-scrollbar {
+            width: 6px;
+        }
+        .cart-items::-webkit-scrollbar-thumb {
+            background: #dcc9b0;
+            border-radius: 10px;
+        }
+
+        .cart-empty {
+            color: #b8a48c;
+            text-align: center;
+            padding: 30px 10px;
+            font-size: 1.2rem;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 8px 8px 14px;
+            background: #fffcf5;
+            border-radius: 40px;
+            margin-bottom: 6px;
+            border: 1px solid #eee3d6;
+            animation: slideIn 0.2s ease;
+        }
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .cart-item .item-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .cart-item .item-info .emoji {
+            font-size: 1.5rem;
+        }
+        .cart-item .item-info .name {
+            font-weight: 600;
+            color: #3d2a18;
+        }
+        .cart-item .item-info .qty {
+            background: #f0e3d6;
+            padding: 0 12px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+        .cart-item .item-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .cart-item .item-actions .price-sm {
+            font-weight: 700;
+            color: #4b2e1a;
+            margin-right: 6px;
+        }
+        .cart-item .item-actions .price-sm::before {
+            content: "₸ ";
+        }
+        .cart-item .item-actions button {
+            background: #f0e3d6;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            font-weight: 800;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: 0.1s;
+            color: #4b2e1a;
+        }
+        .cart-item .item-actions button:active {
+            transform: scale(0.85);
+        }
+        .cart-item .item-actions .remove-btn {
+            background: #fcd4cc;
+            color: #b3412e;
+        }
+        .cart-item .item-actions .remove-btn:hover {
+            background: #fbbdb3;
+        }
+
+        /* ===== TOTAL & CHECKOUT ===== */
+        .cart-total {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #4b2e1a;
+            color: #fbe9d2;
+            padding: 12px 24px;
+            border-radius: 40px;
+            margin-bottom: 16px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .cart-total .total-amount {
+            font-size: 1.8rem;
+            color: #ffd966;
+        }
+        .cart-total .total-amount::before {
+            content: "₸ ";
+        }
+
+        .checkout-area {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .payment-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+        .payment-row label {
+            font-weight: 700;
+            color: #4b2e1a;
+            font-size: 1rem;
+        }
+        .payment-row input {
+            flex: 1;
+            min-width: 120px;
+            padding: 12px 18px;
+            border-radius: 40px;
+            border: 3px solid #dcc9b0;
+            font-size: 1.2rem;
+            font-weight: 700;
+            outline: none;
+            background: #fffcf5;
+            transition: 0.2s;
+            font-family: inherit;
+        }
+        .payment-row input:focus {
+            border-color: #f7c948;
+            box-shadow: 0 0 0 4px #f7c94844;
+        }
+        .payment-row input::placeholder {
+            font-weight: 400;
+            color: #b8a48c;
+        }
+
+        .btn-checkout {
+            background: #4caf50;
+            border: none;
+            color: #fff;
+            padding: 14px 32px;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #2e7d32;
+            transition: all 0.1s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex: 1;
+            min-width: 140px;
+        }
+        .btn-checkout:active {
+            transform: translateY(5px);
+            box-shadow: 0 0px 0 #2e7d32;
+        }
+        .btn-checkout:disabled {
+            opacity: 0.4;
+            transform: translateY(4px);
+            box-shadow: 0 0px 0 #2e7d32;
+            pointer-events: none;
+        }
+
+        .btn-checkout-secondary {
+            background: #f7c948;
+            box-shadow: 0 5px 0 #dba22e;
+        }
+        .btn-checkout-secondary:active {
+            transform: translateY(5px);
+            box-shadow: 0 0px 0 #dba22e;
+        }
+
+        .checkout-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        /* ===== AI FEEDBACK ===== */
+        .ai-feedback {
+            margin-top: 16px;
+            padding: 16px 22px;
+            border-radius: 30px;
+            background: #f5ede4;
+            border-left: 8px solid #dba22e;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            min-height: 70px;
+            transition: all 0.4s ease;
+            border: 2px solid #e8dccc;
+        }
+        .ai-feedback .ai-icon {
+            font-size: 2.8rem;
+            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.1));
+        }
+        .ai-feedback .msg {
+            flex: 1;
+            font-size: 1.1rem;
+            color: #3d2a18;
+            font-weight: 500;
+            line-height: 1.5;
+        }
+        .ai-feedback .msg .highlight {
+            font-weight: 800;
+            color: #b3412e;
+        }
+        .ai-feedback .msg .correct {
+            color: #2e7d32;
+        }
+        .ai-feedback .msg .emoji-big {
+            font-size: 1.8rem;
+            display: inline-block;
+            margin-right: 6px;
+        }
+        .ai-feedback.success {
+            border-left-color: #4caf50;
+            background: #eaf7e6;
+        }
+        .ai-feedback.error {
+            border-left-color: #e8543b;
+            background: #fde8e4;
+        }
+        .ai-feedback.hint {
+            border-left-color: #f7c948;
+            background: #fff6e0;
+        }
+
+        /* ===== RESPONSIVE TWEAKS ===== */
+        @media (max-width: 480px) {
+            .items-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .header h1 {
+                font-size: 1.2rem;
+            }
+            .score-box {
+                font-size: 1rem;
+                padding: 4px 14px;
+            }
+            .stars-box {
+                font-size: 1.4rem;
+            }
+            .cart-total {
+                font-size: 1rem;
+            }
+            .cart-total .total-amount {
+                font-size: 1.4rem;
+            }
+            .payment-row input {
+                font-size: 1rem;
+                padding: 10px 14px;
+            }
+            .btn-checkout {
+                font-size: 1rem;
+                padding: 12px 20px;
+            }
+            .ai-feedback .msg {
+                font-size: 0.95rem;
+            }
+        }
+
+        /* ===== SCROLLBAR GLOBAL ===== */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f0e8de;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d4c0aa;
+            border-radius: 10px;
+        }
+
+        /* ===== CONFETTI / CELEBRATION ===== */
+        .confetti-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            overflow: hidden;
+        }
+        .confetti {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border-radius: 2px;
+            animation: confettiFall linear forwards;
+        }
+        @keyframes confettiFall {
+            0% {
+                opacity: 1;
+                transform: translateY(-20px) rotate(0deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(100vh) rotate(720deg);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="app">
+
+        <!-- ===== HEADER ===== -->
+        <header class="header">
+            <h1>
+                🧾 AI-кассир
+                <span>4-сынып</span>
+            </h1>
+            <div class="header-stats">
+                <div class="score-box">
+                    ⭐ Ұпай <span id="scoreDisplay">0</span>
+                </div>
+                <div class="stars-box" id="starsBox">
+                    <span class="star" data-i="0">★</span>
+                    <span class="star" data-i="1">★</span>
+                    <span class="star" data-i="2">★</span>
+                    <span class="star" data-i="3">★</span>
+                    <span class="star" data-i="4">★</span>
+                </div>
+                <button class="reset-btn" id="resetBtn">⟳ Қайта бастау</button>
+            </div>
+        </header>
+
+        <!-- ===== LEVEL BAR ===== -->
+        <div class="level-bar">
+            <div class="level-label">
+                🎯 Деңгей <span id="levelDisplay">1</span>
+            </div>
+            <div class="level-progress" id="levelDots">
+                <span class="level-dot active" data-lvl="1"></span>
+                <span class="level-dot" data-lvl="2"></span>
+                <span class="level-dot" data-lvl="3"></span>
+                <span class="level-dot" data-lvl="4"></span>
+                <span class="level-dot" data-lvl="5"></span>
+            </div>
+        </div>
+
+        <!-- ===== SHOP GRID ===== -->
+        <div class="shop-grid">
+
+            <!-- STORE -->
+            <section class="store-section">
+                <h2>🏪 Дүкен сөресі</h2>
+                <div class="items-grid" id="itemsGrid">
+                    <!-- dynamically rendered -->
+                </div>
+            </section>
+
+            <!-- CART & CHECKOUT -->
+            <section class="cart-section">
+                <div class="cart-header">
+                    <h2>🛒 Себет <span class="cart-count" id="cartCount">0</span></h2>
+                    <button class="reset-btn" style="background:#b8a48c;box-shadow:0 4px 0 #8a7a68;padding:4px 18px;font-size:0.9rem;" id="clearCartBtn">🗑 Босат</button>
+                </div>
+
+                <div class="cart-items" id="cartItems">
+                    <div class="cart-empty">🛍 Әлі ештеңе жоқ. Тауар қосыңыз!</div>
+                </div>
+
+                <div class="cart-total">
+                    <span>Барлығы:</span>
+                    <span class="total-amount" id="cartTotal">0</span>
+                </div>
+
+                <div class="checkout-area">
+                    <div class="payment-row">
+                        <label for="paymentInput">💰 Төлем сомасы:</label>
+                        <input type="number" id="paymentInput" placeholder="мысалы 500" step="1" min="0" />
+                    </div>
+
+                    <div class="checkout-actions">
+                        <button class="btn-checkout" id="checkoutBtn">✅ Төлеу және тексеру</button>
+                        <button class="btn-checkout btn-checkout-secondary" id="hintBtn">💡 Кеңес</button>
+                    </div>
+                </div>
+
+                <!-- AI Feedback -->
+                <div class="ai-feedback" id="aiFeedback">
+                    <span class="ai-icon">🤖</span>
+                    <div class="msg" id="feedbackMsg">
+                        Сәлем! Тауарларды таңдап, төлемді есепте.
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- ===== CONFETTI CONTAINER ===== -->
+    <div class="confetti-container" id="confettiContainer"></div>
+
+    <script>
+        /* ============================================================
+               DATA
+            ============================================================ */
+        const STORE_ITEMS = [
+            { id: 'a', name: 'Алма', emoji: '🍎', price: 120 },
+            { id: 'b', name: 'Банан', emoji: '🍌', price: 90 },
+            { id: 'c', name: 'Нан', emoji: '🍞', price: 200 },
+            { id: 'd', name: 'Сүт', emoji: '🥛', price: 350 },
+            { id: 'e', name: 'Жұмыртқа', emoji: '🥚', price: 225 },
+            { id: 'f', name: 'Шырын', emoji: '🧃', price: 275 },
+            { id: 'g', name: 'Чипсы', emoji: '🥨', price: 125 },
+            { id: 'h', name: 'Кәмпит', emoji: '🍬', price: 50 },
+            { id: 'i', name: 'Печенье', emoji: '🍪', price: 180 },
+            { id: 'j', name: 'Су', emoji: '💧', price: 80 },
+        ];
+
+        const LEVELS = [
+            { level: 1, label: 'Бастауыш', minItems: 1, maxItems: 2 },
+            { level: 2, label: 'Жеңіл', minItems: 2, maxItems: 3 },
+            { level: 3, label: 'Орташа', minItems: 3, maxItems: 4 },
+            { level: 4, label: 'Қиын', minItems: 4, maxItems: 5 },
+            { level: 5, label: 'Шебер', minItems: 5, maxItems: 6 },
+        ];
+
+        /* ============================================================
+               STATE
+            ============================================================ */
+        let cart = {}; // { itemId: quantity }
+        let score = 0;
+        let level = 1;
+        let round = 0;
+        let totalRounds = 0;
+        let currentLevelItems = [];
+        let isCheckoutDisabled = false;
+
+        const feedbackEl = document.getElementById('feedbackMsg');
+        const aiFeedbackBox = document.getElementById('aiFeedback');
+        const cartItemsEl = document.getElementById('cartItems');
+        const cartTotalEl = document.getElementById('cartTotal');
+        const cartCountEl = document.getElementById('cartCount');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const levelDisplay = document.getElementById('levelDisplay');
+        const starsBox = document.getElementById('starsBox');
+        const levelDots = document.querySelectorAll('.level-dot');
+        const itemsGrid = document.getElementById('itemsGrid');
+        const paymentInput = document.getElementById('paymentInput');
+        const checkoutBtn = document.getElementById('checkoutBtn');
+        const hintBtn = document.getElementById('hintBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const clearCartBtn = document.getElementById('clearCartBtn');
+        const confettiContainer = document.getElementById('confettiContainer');
+
+        /* ============================================================
+           HELPERS
+        ============================================================ */
+        function getLevelConfig() {
+            return LEVELS.find(l => l.level === level) || LEVELS[0];
+        }
+
+        function getCartTotal() {
+            let total = 0;
+            for (const [id, qty] of Object.entries(cart)) {
+                const item = STORE_ITEMS.find(i => i.id === id);
+                if (item) total += item.price * qty;
+            }
+            return total;
+        }
+
+        function getCartItemCount() {
+            let count = 0;
+            for (const qty of Object.values(cart)) count += qty;
+            return count;
+        }
+
+        function getCartItemsArray() {
+            const result = [];
+            for (const [id, qty] of Object.entries(cart)) {
+                const item = STORE_ITEMS.find(i => i.id === id);
+                if (item && qty > 0) result.push({ ...item, quantity: qty });
+            }
+            return result;
+        }
+
+        function getTotalPriceForItem(id) {
+            const item = STORE_ITEMS.find(i => i.id === id);
+            if (!item) return 0;
+            return item.price * (cart[id] || 0);
+        }
+
+        function updateStars() {
+            const starEls = starsBox.querySelectorAll('.star');
+            const earned = Math.min(5, Math.floor(score / 20));
+            starEls.forEach((el, i) => {
+                el.classList.toggle('active', i < earned);
+            });
+        }
+
+        function updateLevelDots() {
+            levelDots.forEach(dot => {
+                const lvl = parseInt(dot.dataset.lvl);
+                dot.classList.toggle('active', lvl === level);
+                dot.classList.toggle('done', lvl < level);
+            });
+        }
+
+        function updateUI() {
+            // Cart
+            const items = getCartItemsArray();
+            const total = getCartTotal();
+            const count = getCartItemCount();
+
+            cartTotalEl.textContent = total;
+            cartCountEl.textContent = count;
+
+            if (items.length === 0) {
+                cartItemsEl.innerHTML = `<div class="cart-empty">🛍 Әлі ештеңе жоқ. Тауар қосыңыз!</div>`;
+            } else {
+                cartItemsEl.innerHTML = items.map(item => `
+                        <div class="cart-item" data-id="${item.id}">
+                            <div class="item-info">
+                                <span class="emoji">${item.emoji}</span>
+                                <span class="name">${item.name}</span>
+                                <span class="qty">×${item.quantity}</span>
+                            </div>
+                            <div class="item-actions">
+                                <span class="price-sm">${item.price * item.quantity}</span>
+                                <button class="qty-plus" data-id="${item.id}">+</button>
+                                <button class="qty-minus" data-id="${item.id}">−</button>
+                                <button class="remove-btn" data-id="${item.id}">✕</button>
+                            </div>
+                        </div>
+                    `).join('');
+
+                // Attach events
+                cartItemsEl.querySelectorAll('.qty-plus').forEach(btn => {
+                    btn.addEventListener('click', e => {
+                        const id = btn.dataset.id;
+                        addToCart(id);
+                    });
+                });
+                cartItemsEl.querySelectorAll('.qty-minus').forEach(btn => {
+                    btn.addEventListener('click', e => {
+                        const id = btn.dataset.id;
+                        removeFromCart(id, 1);
+                    });
+                });
+                cartItemsEl.querySelectorAll('.remove-btn').forEach(btn => {
+                    btn.addEventListener('click', e => {
+                        const id = btn.dataset.id;
+                        removeFromCart(id, Infinity);
+                    });
+                });
+            }
+
+            // Score
+            scoreDisplay.textContent = score;
+            updateStars();
+            updateLevelDots();
+            levelDisplay.textContent = level;
+
+            // Checkout button
+            checkoutBtn.disabled = (count === 0);
+        }
+
+        function renderStore() {
+            itemsGrid.innerHTML = STORE_ITEMS.map(item => `
+                    <div class="item-card" data-id="${item.id}">
+                        <div class="emoji">${item.emoji}</div>
+                        <div class="name">${item.name}</div>
+                        <div class="price">${item.price}</div>
+                    </div>
+                `).join('');
+
+            itemsGrid.querySelectorAll('.item-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    const id = card.dataset.id;
+                    addToCart(id);
+                });
+            });
+        }
+
+        /* ============================================================
+           CART OPERATIONS
+        ============================================================ */
+        function addToCart(id) {
+            const config = getLevelConfig();
+            const currentCount = getCartItemCount();
+            if (currentCount >= config.maxItems) {
+                setFeedback(`⚠️ Бұл деңгейде ең көп ${config.maxItems} тауар ғана алуға болады!`, 'hint');
+                return;
+            }
+            if (!cart[id]) cart[id] = 0;
+            cart[id]++;
+            updateUI();
+            setFeedback(`✅ ${STORE_ITEMS.find(i=>i.id===id).name} қосылды!`, '');
+            paymentInput.value = '';
+            // clear any previous error state
+            aiFeedbackBox.classList.remove('error', 'success', 'hint');
+        }
+
+        function removeFromCart(id, amount = 1) {
+            if (!cart[id]) return;
+            if (amount === Infinity) {
+                delete cart[id];
+            } else {
+                cart[id] -= amount;
+                if (cart[id] <= 0) delete cart[id];
+            }
+            updateUI();
+            paymentInput.value = '';
+            aiFeedbackBox.classList.remove('error', 'success', 'hint');
+            setFeedback(`🗑 Тауар алынып тасталды.`, '');
+        }
+
+        function clearCart() {
+            cart = {};
+            updateUI();
+            paymentInput.value = '';
+            aiFeedbackBox.classList.remove('error', 'success', 'hint');
+            setFeedback('🧹 Себет босатылды. Жаңадан бастаңыз!', '');
+        }
+
+        /* ============================================================
+           AI FEEDBACK
+        ============================================================ */
+        function setFeedback(msg, type = '') {
+            feedbackEl.innerHTML = msg;
+            aiFeedbackBox.className = 'ai-feedback';
+            if (type === 'success') aiFeedbackBox.classList.add('success');
+            else if (type === 'error') aiFeedbackBox.classList.add('error');
+            else if (type === 'hint') aiFeedbackBox.classList.add('hint');
+        }
+
+        function getAIMessage(isCorrect, total, payment, change, expectedChange) {
+            if (isCorrect) {
+                const msgs = [
+                    `🎉 <span class="correct">Керемет!</span> Қайтым ${change}₸ дұрыс! Сен нағыз кассирсің! 🌟`,
+                    `✅ <span class="correct">Тамаша!</span> Есептеуің дұрыс. Қайтым ${change}₸. Жалғастыр! 💪`,
+                    `🏆 <span class="correct">Өте жақсы!</span> Қайтым ${change}₸ — дәл есептедің! ⭐`,
+                    `✨ <span class="correct">Керемет жұмыс!</span> Қайтым ${change}₸. Сен математиканы жақсы білесің! 🧮`,
+                ];
+                return msgs[Math.floor(Math.random() * msgs.length)];
+            } else {
+                const diff = Math.abs(expectedChange - change);
+                const msgs = [
+                    `🤔 Қайтым <span class="highlight">${change}₸</span> дұрыс емес. Дұрыс жауап: <span class="highlight">${expectedChange}₸</span>. Қайта есепте! 📝`,
+                    `🔄 Қайтым ${change}₸ емес, ${expectedChange}₸ болуы керек. Бір қарап көр! 🔍`,
+                    `📊 Қайтым <span class="highlight">${change}₸</span> дұрыс емес. Барлығы ${total}₸, төлем ${payment}₸. Айырмасын тап! 🧮`,
+                ];
+                return msgs[Math.floor(Math.random() * msgs.length)];
+            }
+        }
+
+        /* ============================================================
+           CHECKOUT
+        ============================================================ */
+        function handleCheckout() {
+            const total = getCartTotal();
+            const count = getCartItemCount();
+
+            if (count === 0) {
+                setFeedback('🛒 Себет бос! Алдымен тауар қосыңыз.', 'hint');
+                return;
+            }
+
+            const paymentStr = paymentInput.value.trim();
+            if (paymentStr === '') {
+                setFeedback('💰 Төлем сомасын енгізіңіз!', 'hint');
+                return;
+            }
+
+            const payment = parseInt(paymentStr, 10);
+            if (isNaN(payment) || payment < 0) {
+                setFeedback('⚠️ Төлем сомасын дұрыс енгізіңіз (тек сан).', 'error');
+                return;
+            }
+
+            if (payment < total) {
+                setFeedback(`💸 Төлем ${payment}₸ жеткіліксіз! Барлығы ${total}₸. Қосымша ақша енгізіңіз.`, 'error');
+                return;
+            }
+
+            const expectedChange = payment - total;
+            // we ask the user to input change? No, we calculate it automatically.
+            // Actually the flow: user enters payment, system calculates expected change,
+            // but we want the student to calculate change mentally. So we ask them to enter the change.
+            // Let's change the flow: we show the total, user enters how much the customer pays,
+            // and we ask them to enter how much change to give.
+
+            // But our current UI only has one input. Let's make it: user enters payment,
+            // and we ask them to ALSO enter change? That would be two inputs.
+            // Instead, the simpler approach for 4th grade: user enters payment,
+            // system calculates the change but the user must verify? 
+            // Let's redesign: two inputs: "Төлем" and "Қайтым (сен есепте)"
+            // Actually let's keep it simple: user enters payment, and we ask them to enter the change amount.
+            // But we only have one input field. Let's repurpose the payment input as "Қайтым" field.
+
+            // Better approach: we ask "Төлем сомасы" and then ask "Қайтым сомасы" - but we don't have a second input.
+            // Let me add a second input quickly in HTML.
+
+            // Actually, let me modify: The user enters payment, and we calculate the change.
+            // But for the learning experience, we want them to calculate change.
+            // So let's show "Төлем" input and "Сенің есептеген қайтымың" input.
+
+            // Let me dynamically add a second input field for change.
+            // I'll modify the checkout area.
+
+            // Let's restructure: we'll have two inputs: payment and change.
+            // I'll update the HTML dynamically or just use the existing one as "change" and add a payment input.
+
+            // Actually let me redo this cleaner. I'll add a second input in the HTML.
+            // But I can't change the HTML structure easily in the middle of the code.
+            // Let me use the existing input as "change" and add a payment input next to it.
+
+            // Quick fix: I'll add a payment input using JS, or I'll restructure the checkout area.
+
+            // Let me use the existing input as "Қайтым" and add a "Төлем" input.
+            // I'll modify the checkout area in HTML dynamically.
+
+            // Actually, let me just simplify: the user enters the payment amount, and then enters the change amount.
+            // I'll create two inputs.
+
+            // Since I already have one input, I'll add another one via JS.
+            // But for simplicity, let me just ask for the change amount and pre-fill the payment.
+            // No, let me do it properly.
+
+            // OK let me restructure the checkout area with two inputs. I'll use the existing input as "Қайтым" and add a "Төлем" input before it.
+
+            // I'll directly modify the DOM.
+
+            // Actually, let me just redo the checkout-area in HTML. Since it's in the HTML already, let me use JavaScript to modify it.
+
+            // Let me take a simpler approach: The user enters payment, and we ask them to calculate change.
+            // We show the total, they enter payment, then they enter change.
+            // I'll use the existing input as "Қайтым" and add a "Төлем" input.
+
+            // I'll do this in the initialization.
+
+            // Let me restructure the checkout area with two inputs properly.
+        }
+
+        // I'll reinitialize the checkout area with two inputs.
+        // Let me modify the HTML dynamically when the page loads.
+
+        // Actually, let me just redesign the checkout area in the HTML directly.
+        // But since the HTML is already written, let me use JavaScript to modify it.
+
+        // Let me just use the approach: one input for "Төлем", and we calculate the change automatically.
+        // But the student needs to calculate the change themselves.
+        // So we ask: "Төлем" and "Қайтым (сен есепте)"
+        // Then we check if their change calculation is correct.
+
+        // I'll add a second input field.
+
+        // Let me rebuild the checkout area.
+
+        function initCheckoutArea() {
+            const checkoutArea = document.querySelector('.checkout-area');
+            // Clear and rebuild
+            checkoutArea.innerHTML = `
+                    <div class="payment-row">
+                        <label for="paymentInput">💰 Төлем сомасы:</label>
+                        <input type="number" id="paymentInput" placeholder="мысалы 500" step="1" min="0" />
+                    </div>
+                    <div class="payment-row">
+                        <label for="changeInput">🧮 Қайтым (сен есепте):</label>
+                        <input type="number" id="changeInput" placeholder="мысалы 120" step="1" min="0" />
+                    </div>
+                    <div class="checkout-actions">
+                        <button class="btn-checkout" id="checkoutBtn">✅ Тексеру</button>
+                        <button class="btn-checkout btn-checkout-secondary" id="hintBtn">💡 Кеңес</button>
+                    </div>
+                `;
+            // Re-bind events
+            document.getElementById('checkoutBtn').addEventListener('click', handleCheckoutNew);
+            document.getElementById('hintBtn').addEventListener('click', giveHint);
+            document.getElementById('paymentInput').addEventListener('input', () => {
+                document.getElementById('changeInput').value = '';
+            });
+        }
+
+        // New checkout handler with two inputs
+        function handleCheckoutNew() {
+            const total = getCartTotal();
+            const count = getCartItemCount();
+
+            if (count === 0) {
+                setFeedback('🛒 Себет бос! Алдымен тауар қосыңыз.', 'hint');
+                return;
+            }
+
+            const paymentStr = document.getElementById('paymentInput').value.trim();
+            const changeStr = document.getElementById('changeInput').value.trim();
+
+            if (paymentStr === '') {
+                setFeedback('💰 Төлем сомасын енгізіңіз!', 'hint');
+                return;
+            }
+
+            if (changeStr === '') {
+                setFeedback('🧮 Қайтым сомасын есептеп енгізіңіз!', 'hint');
+                return;
+            }
+
+            const payment = parseInt(paymentStr, 10);
+            const userChange = parseInt(changeStr, 10);
+
+            if (isNaN(payment) || payment < 0) {
+                setFeedback('⚠️ Төлем сомасын дұрыс енгізіңіз (тек сан).', 'error');
+                return;
+            }
+
+            if (isNaN(userChange) || userChange < 0) {
+                setFeedback('⚠️ Қайтым сомасын дұрыс енгізіңіз (тек сан).', 'error');
+                return;
+            }
+
+            if (payment < total) {
+                setFeedback(`💸 Төлем ${payment}₸ жеткіліксіз! Барлығы ${total}₸.`, 'error');
+                return;
+            }
+
+            const expectedChange = payment - total;
+            const isCorrect = (userChange === expectedChange);
+
+            // Increase score if correct
+            if (isCorrect) {
+                const bonus = Math.max(1, Math.floor(total / 50));
+                score += bonus + 2;
+                // Level up logic
+                round++;
+                const config = getLevelConfig();
+                if (round >= 2 && level < 5) {
+                    level++;
+                    round = 0;
+                    setFeedback(`🎉 <span class="correct">Деңгей көтерілді!</span> Енді ${LEVELS.find(l=>l.level===level).label} деңгейі! 🚀`, 'success');
+                    clearCart();
+                    updateUI();
+                    // confetti
+                    launchConfetti();
+                    // Update level display
+                    updateUI();
+                    return;
+                } else {
+                    setFeedback(getAIMessage(true, total, payment, userChange, expectedChange), 'success');
+                    launchConfetti(6);
+                    // Clear cart after successful checkout?
+                    // We keep the cart and let them continue, or clear it?
+                    // For learning, let's clear after success and generate new round.
+                    // But keep items for a moment.
+                    // Actually, let's clear cart after success.
+                    setTimeout(() => {
+                        clearCart();
+                        updateUI();
+                    }, 1200);
+                }
+            } else {
+                setFeedback(getAIMessage(false, total, payment, userChange, expectedChange), 'error');
+                // Don't clear cart on error.
+            }
+
+            updateUI();
+            // Clear change input after check
+            document.getElementById('changeInput').value = '';
+        }
+
+        function giveHint() {
+            const total = getCartTotal();
+            const count = getCartItemCount();
+            if (count === 0) {
+                setFeedback('🛒 Себет бос. Тауар қосып, төлемді есепте!', 'hint');
+                return;
+            }
+            const paymentStr = document.getElementById('paymentInput').value.trim();
+            if (paymentStr === '') {
+                setFeedback(`💡 Барлығы ${total}₸. Төлем сомасын енгізіп, қайтымды есепте.`, 'hint');
+                return;
+            }
+            const payment = parseInt(paymentStr, 10);
+            if (isNaN(payment) || payment < total) {
+                setFeedback(`💡 Барлығы ${total}₸. Төлем ${payment}₸ жеткіліксіз. Қосымша ақша енгіз.`, 'hint');
+                return;
+            }
+            const expectedChange = payment - total;
+            setFeedback(`💡 Барлығы ${total}₸, төлем ${payment}₸. Қайтым: ${expectedChange}₸. Есептеуіңді тексер!`, 'hint');
+        }
+
+        /* ============================================================
+           CONFETTI
+        ============================================================ */
+        function launchConfetti(count = 20) {
+            const colors = ['#f7c948', '#e8543b', '#4caf50', '#42a5f5', '#ff6f91', '#ab47bc', '#ffa726', '#26c6da'];
+            for (let i = 0; i < count; i++) {
+                const el = document.createElement('div');
+                el.className = 'confetti';
+                el.style.left = Math.random() * 100 + '%';
+                el.style.top = '-10px';
+                el.style.width = (6 + Math.random() * 10) + 'px';
+                el.style.height = (6 + Math.random() * 10) + 'px';
+                el.style.background = colors[Math.floor(Math.random() * colors.length)];
+                el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+                el.style.animationDuration = (1.5 + Math.random() * 2) + 's';
+                el.style.animationDelay = (Math.random() * 0.8) + 's';
+                confettiContainer.appendChild(el);
+                setTimeout(() => el.remove(), 4000);
+            }
+        }
+
+        /* ============================================================
+           RESET
+        ============================================================ */
+        function fullReset() {
+            cart = {};
+            score = 0;
+            level = 1;
+            round = 0;
+            updateUI();
+            paymentInput.value = '';
+            document.getElementById('changeInput').value = '';
+            aiFeedbackBox.classList.remove('error', 'success', 'hint');
+            setFeedback('🔄 Жаңадан басталды! Тауарларды таңдап, төлемді есепте. 🛍', '');
+            // Clear confetti
+            confettiContainer.innerHTML = '';
+        }
+
+        /* ============================================================
+           INIT
+        ============================================================ */
+        function init() {
+            renderStore();
+            initCheckoutArea();
+            updateUI();
+            setFeedback('🤖 Сәлем! Тауарларды таңдап, төлем мен қайтымды есепте. Қайтымды өзің есепте!', '');
+
+            // Events
+            clearCartBtn.addEventListener('click', () => {
+                clearCart();
+                document.getElementById('paymentInput').value = '';
+                document.getElementById('changeInput').value = '';
+                aiFeedbackBox.classList.remove('error', 'success', 'hint');
+                setFeedback('🧹 Себет босатылды. Қайта бастаңыз!', '');
+            });
+
+            resetBtn.addEventListener('click', fullReset);
+        }
+
+        // Start when DOM ready
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+
+</body>
+</html>
